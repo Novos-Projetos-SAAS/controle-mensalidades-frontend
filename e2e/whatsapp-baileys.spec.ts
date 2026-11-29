@@ -6,6 +6,7 @@ test('Baileys: painel solicita confirmação e distingue envio de entrega', asyn
   let status = 'DESCONECTADO';
   let testado = false;
   let requisicoes = 0;
+  let configuracoes = 0;
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/v1/auth/me') return route.fulfill({ json: { data: {
@@ -21,6 +22,13 @@ test('Baileys: painel solicita confirmação e distingue envio de entrega', asyn
       testado = true;
       return route.fulfill({ json: { data: { status: 'SUBMETIDO' } } });
     }
+    if (path === '/api/v1/whatsapp/baileys/configuracao') {
+      expect(route.request().postDataJSON()).toEqual({ automaticoAtivo: false,
+        lembretes: { d1: false, d0: true, d3: true }, limiteDiario: 20, retomar: false });
+      configuracoes++;
+      return route.fulfill({ json: { data: { automaticoAtivo: false,
+        lembretes: { d1: false, d0: true, d3: true }, limiteDiario: 20 } } });
+    }
     if (path.startsWith('/api/v1/whatsapp/baileys/')) return route.fulfill({ json: { data: {
       habilitado: true, status, salvo: status === 'CONECTADO', qr: null,
       ultimoTeste: testado ? 'SUBMETIDO' : null, destinatarioTeste: '+5511999999999',
@@ -29,14 +37,18 @@ test('Baileys: painel solicita confirmação e distingue envio de entrega', asyn
     return route.abort();
   });
   await page.goto('/configuracoes/whatsapp');
-  await page.getByRole('button', { name: 'Conexão Baileys' }).click();
+  await page.getByRole('button', { name: 'WhatsApp por QR Code' }).click();
   const enviar = page.getByRole('button', { name: 'Enviar mensagem de teste' });
   await expect(enviar).toBeDisabled();
   await page.getByRole('button', { name: 'Conectar WhatsApp', exact: true }).click();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox', { name: /Confirmo que o destinatário autorizou/ }).check();
   await expect(enviar).toBeEnabled();
   await enviar.click();
   await expect(page.getByText('Mensagem submetida. Confirme o recebimento no celular de teste.')).toBeVisible();
   await expect(enviar).toBeDisabled();
   expect(requisicoes).toBe(1);
+  await page.getByRole('checkbox', { name: 'Um dia antes do vencimento' }).uncheck();
+  await page.getByRole('button', { name: 'Salvar preferências' }).click();
+  await expect(page.getByText('Cobranças automáticas desativadas para esta área.')).toBeVisible();
+  expect(configuracoes).toBe(1);
 });
