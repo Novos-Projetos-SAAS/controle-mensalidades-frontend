@@ -97,8 +97,6 @@ async function forward(request: NextRequest, { params }: Context) {
         process.env.PLATFORM_ORIGIN || request.nextUrl.origin;
 
     headers.set('x-platform-origin', platformOrigin);
-
-    console.log('ORIGEM DA PLATAFORMA:', platformOrigin);
     try {
         const upstream = await fetch(target, {
             method: request.method,
