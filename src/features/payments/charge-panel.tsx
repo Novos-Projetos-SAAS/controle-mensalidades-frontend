@@ -151,6 +151,11 @@ export function ChargePanel({
                   {paymentStatus[charge.status]?.description}
                 </p>
               </div>
+              {charge.ultimo_erro === 'INFINITEPAY_TOKEN_INDISPONIVEL' && (
+                <p role="alert" className="text-sm text-amber-800">
+                  O link antigo precisa de recuperação pelo suporte. Não gere outra cobrança nem solicite novo pagamento antes da conferência.
+                </p>
+              )}
               {path && (
                 <div className="grid min-w-0 gap-2 sm:grid-cols-2">
                   <Button asChild variant="outline" className="w-full">

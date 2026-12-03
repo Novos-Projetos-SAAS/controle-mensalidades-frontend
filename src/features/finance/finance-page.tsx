@@ -26,9 +26,10 @@ import { ReceiveDialog } from './receive-dialog';
 import { InvoiceDetailsDialog } from './invoice-details-dialog';
 import { InvoiceLinkBadge, InvoiceLinkShortcut } from '@/features/payments/invoice-link-shortcut';
 import { PaymentIntegrations } from '@/features/payments/payment-integrations';
+import { PaymentEventMonitor } from '@/features/payments/payment-event-monitor';
 import { RecurrencePanel } from '@/features/payments/recurrence-panel';
 
-type Tab = 'planos' | 'assinaturas' | 'mensalidades' | 'integracao';
+type Tab = 'planos' | 'assinaturas' | 'mensalidades' | 'integracao' | 'eventos';
 const statusClass: Record<string, string> = {
   ATIVA: 'bg-emerald-50 text-emerald-800',
   PAGA: 'bg-emerald-50 text-emerald-800',
@@ -260,7 +261,7 @@ function FinanceContent({ context }: { context: FinanceContext }) {
       ) : null}
       <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Seções financeiras">
-          {(['mensalidades', 'assinaturas', 'planos', 'integracao'] as Tab[]).map((value) => (
+          {(['mensalidades', 'assinaturas', 'planos', 'integracao', 'eventos'] as Tab[]).map((value) => (
             <button
               key={value}
               type="button"
@@ -275,7 +276,9 @@ function FinanceContent({ context }: { context: FinanceContext }) {
                   ? 'Assinaturas'
                   : value === 'planos'
                     ? 'Planos'
-                    : 'Integrações de pagamento'}
+                    : value === 'eventos'
+                      ? 'Conciliação'
+                      : 'Integrações de pagamento'}
             </button>
           ))}
         </div>
@@ -290,6 +293,11 @@ function FinanceContent({ context }: { context: FinanceContext }) {
         ) : null}
       </div>
 
+      {tab === 'eventos' && (
+        <section role="tabpanel" className="mt-5">
+          <PaymentEventMonitor key={context.organizacaoId + ':' + context.areaId} context={context} onInvoice={setInvoiceId} />
+        </section>
+      )}
       {tab === 'integracao' && (
         <section role="tabpanel" className="mt-5">
           <PaymentIntegrations context={context} />
