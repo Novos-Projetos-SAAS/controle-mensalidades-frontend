@@ -82,7 +82,7 @@ function PaymentContent({ token, evidence, returned = false }: PaymentPageProps)
   const settled = charge?.status === 'QUITADO' || charge?.status === 'PAGO_VERIFICADO';
   const feedback = charge ? paymentStatus[charge.status] : null;
   const checkout =
-    !loading && !error && charge?.status === 'AGUARDANDO_PAGAMENTO'
+    !loading && !error && !returned && charge?.status === 'AGUARDANDO_PAGAMENTO'
       ? checkoutUrl(charge.checkout_url, charge.provedor)
       : null;
   return (
