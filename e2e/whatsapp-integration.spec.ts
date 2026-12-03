@@ -62,7 +62,7 @@ test('administrador integra remetente, modelos, estados vazios e consentimento',
   await expect(page.getByLabel('Área de negócio')).toHaveValue(fixture.areaB1);
   await page.getByRole('button', { name: 'Histórico de mensagens' }).click();
   await expect(page.getByRole('heading', { name: 'Nenhuma mensagem encontrada' })).toBeVisible();
-  await page.getByRole('button', { name: 'Conexão' }).click();
+  await page.getByRole('button', { name: 'Meta oficial' }).click();
   await expect(page.getByText('Não configurado')).toBeVisible();
   await page.getByRole('combobox', { name: /^Organização/ }).selectOption(fixture.orgA);
   await page.getByLabel('Área de negócio').selectOption(fixture.areaA1);

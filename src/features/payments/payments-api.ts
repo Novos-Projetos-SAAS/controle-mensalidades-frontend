@@ -3,6 +3,23 @@ import type { FinanceContext } from '@/features/finance/finance-api';
 import type { PaymentEvidence } from './payment-utils';
 
 export type PaymentProvider = 'INFINITEPAY' | 'ABACATEPAY';
+export type PaymentEventFilter = 'PENDENCIAS' | 'TODOS' | 'FALHOU' | 'REVISAO' | 'CONCLUIDO';
+export type PaymentEvent = {
+  id: string;
+  mensalidade_id: string;
+  cobranca_id: string;
+  competencia: string;
+  valor: string;
+  cobranca_status: string;
+  tipo_evento: string;
+  status: string;
+  tentativas: number;
+  erro: string | null;
+  recebido_em: string;
+  processado_em: string | null;
+  pode_reprocessar: boolean;
+};
+export type PaymentEventsPage = { items: PaymentEvent[]; pagina: number; tem_mais: boolean };
 export type PaymentIntegrationsData = {
   provedor_padrao: PaymentProvider;
   infinitepay: { ativo: boolean };
@@ -104,6 +121,14 @@ async function publicRequest<T>(path: string, options: RequestInit = {}): Promis
 }
 
 export const paymentApi = {
+  events: (context: FinanceContext, status: PaymentEventFilter, pagina: number, signal?: AbortSignal) =>
+    api<PaymentEventsPage>(`/financeiro/infinitepay/eventos?status=${status}&pagina=${pagina}`, { signal }, context),
+  retryEvent: (context: FinanceContext, id: string) =>
+    api<{ id: string; status: string }>(
+      `/financeiro/infinitepay/eventos/${encodeURIComponent(id)}/reprocessar`,
+      { method: 'POST', body: '{}', signal: AbortSignal.timeout(15000) },
+      context,
+    ),
   integrations: (context: FinanceContext, signal?: AbortSignal) =>
     api<PaymentIntegrationsData>('/financeiro/integracoes-pagamento', { signal }, context),
   setDefaultProvider: (context: FinanceContext, provedor: PaymentProvider) =>

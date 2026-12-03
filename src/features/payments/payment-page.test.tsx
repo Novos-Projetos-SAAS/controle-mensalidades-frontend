@@ -134,3 +134,16 @@ it('identifica AbacatePay e usa somente checkout oficial do provedor informado',
   expect(link.getAttribute('href')).toBe('https://app.abacatepay.com/pay/bill_test');
   expect(screen.queryByRole('link', { name: 'Pagar com InfinitePay' })).toBeNull();
 });
+
+
+it('não apresenta novo checkout enquanto o pagamento estiver em processamento ou no retorno do provedor', async () => {
+  vi.mocked(paymentApi.publicCharge).mockResolvedValue({ ...charge, status: 'PAGAMENTO_EM_PROCESSAMENTO', checkout_url: null });
+  const view = render(<PaymentPage token={token} />);
+  await screen.findByText('Estamos conferindo a confirmação do pagamento. Não pague novamente.');
+  expect(screen.queryByRole('link', { name: /Pagar/ })).toBeNull();
+  view.unmount();
+  vi.mocked(paymentApi.publicCharge).mockResolvedValue(charge);
+  render(<PaymentPage token={token} returned />);
+  await screen.findByText('Aguardando pagamento');
+  expect(screen.queryByRole('link', { name: /Pagar/ })).toBeNull();
+});

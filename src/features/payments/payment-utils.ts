@@ -67,7 +67,7 @@ export function shouldPollPayment(status: string, attempts: number, visible: boo
   return (
     visible &&
     attempts < 20 &&
-    ['AGUARDANDO_CRIACAO', 'CRIANDO', 'AGUARDANDO_PAGAMENTO'].includes(status)
+    ['AGUARDANDO_CRIACAO', 'CRIANDO', 'AGUARDANDO_PAGAMENTO', 'PAGAMENTO_EM_PROCESSAMENTO'].includes(status)
   );
 }
 
@@ -94,6 +94,10 @@ export const paymentStatus: Record<string, { title: string; description: string 
   AGUARDANDO_PAGAMENTO: {
     title: 'Aguardando pagamento',
     description: 'Estamos aguardando a confirmação do pagamento.',
+  },
+  PAGAMENTO_EM_PROCESSAMENTO: {
+    title: 'Pagamento em processamento',
+    description: 'Estamos conferindo a confirmação do pagamento. Não pague novamente.',
   },
   PAGO_VERIFICADO: {
     title: 'Pagamento confirmado',

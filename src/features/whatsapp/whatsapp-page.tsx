@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import { useSession } from '@/features/auth/session';
 import { ReminderCalendar, WhatsappActivity, WhatsappTemplates } from './whatsapp-activity';
 import { WhatsappConnection } from './whatsapp-connection';
+import { WhatsappBaileys } from './whatsapp-baileys';
 
 const sections = [
-  'Conexão',
+  'Meta oficial',
+  'WhatsApp por QR Code',
   'Modelos de mensagem',
   'Lembretes automáticos',
   'Histórico de mensagens',
@@ -46,7 +48,7 @@ function WhatsappContent({
   areaId?: string;
   areaName?: string;
 }) {
-  const [section, setSection] = useState<(typeof sections)[number]>('Conexão');
+  const [section, setSection] = useState<(typeof sections)[number]>('Meta oficial');
   const context = areaId ? { organizacaoId: orgId, areaId } : null;
   return (
     <section className="space-y-5 pb-8">
@@ -57,6 +59,7 @@ function WhatsappContent({
           histórico das mensagens.
         </p>
       </header>
+      <p className="text-sm text-slate-600">Escolha a conexão oficial da Meta ou a conexão por QR Code. Configure os lembretes na opção escolhida.</p>
       <nav aria-label="Seções do WhatsApp Business" className="flex flex-wrap gap-2">
         {sections.map((item) => (
           <Button
@@ -71,8 +74,11 @@ function WhatsappContent({
         ))}
       </nav>
       <div id="whatsapp-section" className="space-y-4">
-        {section === 'Conexão' ? (
+        {section === 'Meta oficial' ? (
           <WhatsappConnection orgId={orgId} areaId={areaId} areaName={areaName} />
+        ) : section === 'WhatsApp por QR Code' ? (
+          context ? <WhatsappBaileys key={orgId + ':' + areaId} context={context} /> :
+          <EmptyState title="Selecione uma área" description="Escolha uma área ativa para conectar o WhatsApp." />
         ) : (
           <>
             {section === 'Lembretes automáticos' && <ReminderCalendar />}
